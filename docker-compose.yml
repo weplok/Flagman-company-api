@@ -1,0 +1,13 @@
+services:
+  web-api:
+    build:
+      context: .
+    ports:
+      - "8030:8030"
+    environment:
+      DATABASE_URL: sqlite:///./data/flagman.db
+    volumes:
+      - ./:/app
+      - ./data:/app/data
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8030 --reload
