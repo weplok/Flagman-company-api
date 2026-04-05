@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.security import hash_password
 from app.models.business import Business
 from app.models.enterprise import Enterprise
 from app.models.menu_item import MenuItem
@@ -11,7 +12,12 @@ from app.schemas.owner import OwnerCreate, OwnerUpdate
 class OwnerCRUD:
     @staticmethod
     def create(db: Session, data: OwnerCreate) -> Owner:
-        owner = Owner(**data.model_dump())
+        payload = data.model_dump()
+        password = payload.pop("password")
+        owner = Owner(
+            **payload,
+            password_hash=hash_password(password),
+        )
         db.add(owner)
         db.commit()
         db.refresh(owner)
@@ -24,6 +30,11 @@ class OwnerCRUD:
     @staticmethod
     def get(db: Session, owner_id: int) -> Owner | None:
         return db.get(Owner, owner_id)
+
+    @staticmethod
+    def get_by_email(db: Session, owner_email: str) -> Owner | None:
+        stmt = select(Owner).where(Owner.owner_email == owner_email)
+        return db.execute(stmt).scalar_one_or_none()
 
     @staticmethod
     def get_full(db: Session, owner_id: int) -> Owner | None:

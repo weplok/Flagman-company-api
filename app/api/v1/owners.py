@@ -2,11 +2,19 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.security import verify_password
 from app.crud.business import BusinessCRUD
 from app.crud.owner import OwnerCRUD
 from app.models.owner import Owner
 from app.schemas.business import BusinessCreate, BusinessRead, BusinessWithEnterprisesRead
-from app.schemas.owner import OwnerCreate, OwnerRead, OwnerUpdate, OwnerWithBusinessesRead
+from app.schemas.owner import (
+    OwnerAuthCheckResponse,
+    OwnerCreate,
+    OwnerLogin,
+    OwnerRead,
+    OwnerUpdate,
+    OwnerWithBusinessesRead,
+)
 
 router = APIRouter(prefix="/owners", tags=["owners"])
 
@@ -21,6 +29,17 @@ def create_owner(payload: OwnerCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=409, detail="Owner telephone already exists")
     return OwnerCRUD.create(db, payload)
 
+
+@router.post("/check-credentials", response_model=OwnerAuthCheckResponse)
+def check_owner_credentials(payload: OwnerLogin, db: Session = Depends(get_db)):
+    owner = OwnerCRUD.get_by_email(db, payload.owner_email)
+    if owner is None:
+        return {"valid": False}
+
+    if not verify_password(payload.password, owner.password_hash):
+        return {"valid": False}
+
+    return {"valid": True}
 
 @router.get("", response_model=list[OwnerRead])
 def list_owners(db: Session = Depends(get_db)):

@@ -12,6 +12,7 @@ class Owner(Base):
     office_address: Mapped[str] = mapped_column(String(255), nullable=False)
     owner_telephone: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
     owner_email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
 
     businesses = relationship(
         "Business",
