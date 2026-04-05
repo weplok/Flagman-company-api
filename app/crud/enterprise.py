@@ -18,7 +18,8 @@ class EnterpriseCRUD:
 
     @staticmethod
     def list(db: Session) -> list[Enterprise]:
-        return db.execute(select(Enterprise).order_by(Enterprise.id)).scalars().all()
+        stmt = select(Enterprise).order_by(Enterprise.id)
+        return db.execute(stmt).scalars().all()
 
     @staticmethod
     def list_by_business(db: Session, business_id: int) -> List[Enterprise]:

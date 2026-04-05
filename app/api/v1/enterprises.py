@@ -12,6 +12,11 @@ from app.schemas.menu_item import MenuItemCreate, MenuItemRead
 router = APIRouter(prefix="/enterprises", tags=["enterprises"])
 
 
+@router.get("", response_model=list[EnterpriseRead])
+def list_enterprises(db: Session = Depends(get_db)):
+    return EnterpriseCRUD.list(db)
+
+
 @router.get("/{enterprise_id}", response_model=EnterpriseRead)
 def get_enterprise(enterprise_id: int, db: Session = Depends(get_db)):
     enterprise = EnterpriseCRUD.get(db, enterprise_id)
